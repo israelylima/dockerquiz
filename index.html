@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker — Completar Comandos</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0e1117;
+  --surface: #161b24;
+  --surface2: #1e2533;
+  --border: #2a3347;
+  --border2: #3a4a63;
+  --green: #4ade80;
+  --green-dim: #166534;
+  --cyan: #38bdf8;
+  --cyan-dim: #0c4a6e;
+  --red: #f87171;
+  --red-dim: #7f1d1d;
+  --yellow: #fbbf24;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --muted2: #94a3b8;
+  --prompt: #4ade80;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+/* ── Layout ── */
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── Header ── */
+header {
+  padding: 28px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 36px; height: 36px;
+  background: var(--cyan);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-text span { color: var(--cyan); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.score-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--muted2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 14px;
+}
+
+.score-pill b { color: var(--green); font-weight: 600; }
+
+/* ── Progress bar ── */
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  margin: 0 -24px;
+}
+
+.progress-fill {
+  height: 3px;
+  background: var(--cyan);
+  transition: width 0.5s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 0 8px rgba(56,189,248,.6);
+}
+
+/* ── Main ── */
+main {
+  padding: 40px 0 32px;
+}
+
+/* ── Question counter ── */
+.q-counter {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.q-counter::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  animation: cardIn .35s cubic-bezier(.22,1,.36,1);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.category-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(56,189,248,.1);
+  color: var(--cyan);
+  border: 1px solid rgba(56,189,248,.2);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.q-text {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+/* ── Terminal block ── */
+.terminal {
+  background: #080b10;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  min-height: 64px;
+}
+
+.t-prompt {
+  color: var(--prompt);
+  margin-right: 10px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.t-segment {
+  color: var(--text);
+  white-space: pre;
+}
+
+.t-blank {
+  display: inline-block;
+  border: none;
+  border-bottom: 2px solid var(--border2);
+  background: transparent;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--cyan);
+  outline: none;
+  padding: 0 6px;
+  min-width: 50px;
+  text-align: center;
+  transition: border-color .2s, color .2s;
+  caret-color: var(--cyan);
+  vertical-align: baseline;
+}
+
+.t-blank:focus {
+  border-bottom-color: var(--cyan);
+}
+
+.t-blank.state-ok {
+  border-bottom-color: var(--green);
+  color: var(--green);
+}
+
+.t-blank.state-err {
+  border-bottom-color: var(--red);
+  color: var(--red);
+  animation: shake .3s ease;
+}
+
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
+}
+
+/* ── Card footer ── */
+.card-footer {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.feedback-msg {
+  font-size: 0.85rem;
+  font-family: 'IBM Plex Mono', monospace;
+  min-height: 20px;
+  opacity: 0;
+  transition: opacity .2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.feedback-msg.show { opacity: 1; }
+.feedback-msg.ok  { color: var(--green); }
+.feedback-msg.err { color: var(--red); }
+
+.btn-row { display: flex; gap: 8px; }
+
+button {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.83rem;
+  font-weight: 500;
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: .01em;
+}
+
+button:hover {
+  background: var(--border);
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+button.primary {
+  background: var(--cyan);
+  color: #000;
+  border-color: var(--cyan);
+  font-weight: 600;
+}
+
+button.primary:hover { background: #7dd3fc; }
+
+/* ── Hint ── */
+.hint-box {
+  margin: 0 24px 0;
+  background: rgba(251,191,36,.05);
+  border: 1px solid rgba(251,191,36,.2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--yellow);
+  font-family: 'IBM Plex Mono', monospace;
+  line-height: 1.5;
+  display: none;
+  margin-bottom: 0;
+}
+
+.hint-box.show { display: block; }
+.hint-box::before { content: '# '; opacity: .5; }
+
+/* ── Explanation (after answer) ── */
+.explanation {
+  margin: 0 24px 0;
+  background: rgba(74,222,128,.04);
+  border-left: 3px solid var(--green-dim);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--muted2);
+  line-height: 1.6;
+  display: none;
+  margin-bottom: 0;
+}
+
+.explanation.show { display: block; }
+.explanation code {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--cyan);
+  background: rgba(56,189,248,.1);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: .85em;
+}
+
+/* ── Gap between hint/explanation and footer ── */
+.spacer { height: 16px; }
+
+/* ── Result screen ── */
+.result {
+  display: none;
+  text-align: center;
+  padding: 60px 24px;
+  animation: cardIn .4s ease;
+}
+
+.result.show { display: block; }
+
+.result-trophy { font-size: 5rem; display: block; margin-bottom: 28px; }
+
+.result h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  margin-bottom: 10px;
+}
+
+.result p {
+  color: var(--muted2);
+  font-size: 0.95rem;
+  margin-bottom: 40px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto 40px;
+}
+
+.result-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 12px;
+}
+
+.result-stat .num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 2rem;
+  font-weight: 600;
+  display: block;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.result-stat .lbl {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.s-green .num { color: var(--green); }
+.s-cyan .num  { color: var(--cyan); }
+.s-yellow .num { color: var(--yellow); }
+
+/* ── Footer ── */
+footer {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.nav-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border2);
+  transition: background .3s;
+}
+
+.dot.done  { background: var(--green); }
+.dot.wrong { background: var(--red); }
+.dot.curr  { background: var(--cyan); }
+
+@media (max-width: 560px) {
+  .header-right { display: none; }
+  .result-grid { grid-template-columns: 1fr; max-width: 200px; }
+  .card-header { flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div>
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🐳</div>
+        <div class="brand-text">docker<span>/ quiz</span></div>
+      </div>
+      <div class="header-right">
+        <div class="score-pill">acertos: <b id="headerScore">0</b></div>
+        <div class="score-pill" id="headerQ">questão 1 de 14</div>
+      </div>
+    </header>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Quiz area -->
+    <div id="quizArea">
+      <div class="q-counter" id="qCounter">questão 01 / 14</div>
+
+      <div class="card" id="card">
+        <div class="card-header">
+          <span class="category-tag" id="catTag">containers</span>
+          <div class="q-text" id="qText"></div>
+        </div>
+
+        <div class="terminal" id="terminal"></div>
+
+        <div class="hint-box" id="hintBox"></div>
+        <div class="explanation" id="explanBox"></div>
+        <div class="spacer"></div>
+
+        <div class="card-footer">
+          <div class="feedback-msg" id="feedbackMsg"></div>
+          <div class="btn-row">
+            <button id="hintBtn" onclick="toggleHint()">Dica</button>
+            <button class="primary" id="checkBtn" onclick="checkAnswer()">Verificar</button>
+            <button class="primary" id="nextBtn" style="display:none" onclick="nextQuestion()">Próxima →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result" id="resultArea">
+      <span class="result-trophy" id="resTrophy">🏆</span>
+      <h2 id="resTitle">Parabéns!</h2>
+      <p id="resSubtitle">Você completou o quiz de comandos Docker.</p>
+      <div class="result-grid">
+        <div class="result-stat s-green">
+          <span class="num" id="resCorrect">0</span>
+          <span class="lbl">Acertos</span>
+        </div>
+        <div class="result-stat s-cyan">
+          <span class="num" id="resTotal">0</span>
+          <span class="lbl">Total</span>
+        </div>
+        <div class="result-stat s-yellow">
+          <span class="num" id="resPct">0%</span>
+          <span class="lbl">Aproveit.</span>
+        </div>
+      </div>
+      <button class="primary" onclick="restartQuiz()" style="font-size:.9rem;padding:11px 32px">↺ Reiniciar</button>
+    </div>
+  </main>
+
+  <footer>
+    <span id="footerCat"></span>
+    <div class="nav-dots" id="navDots"></div>
+  </footer>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    category: "imagens",
+    text: "Baixar a imagem oficial do nginx do Docker Hub",
+    segments: ["docker ", {blank:"pull", w:60}, " nginx"],
+    hint: "Pense em 'puxar' algo de um servidor remoto.",
+    explanation: "<code>docker pull</code> baixa a imagem para o cache local. Por padrão busca no Docker Hub."
+  },
+  {
+    category: "containers",
+    text: "Listar somente os containers que estão em execução agora",
+    segments: ["docker ", {blank:"ps", w:45}],
+    hint: "Abreviação de 'process status'.",
+    explanation: "<code>docker ps</code> mostra containers em execução. Use <code>docker ps -a</code> para ver todos, incluindo parados."
+  },
+  {
+    category: "containers",
+    text: "Ver TODOS os containers — em execução e parados",
+    segments: ["docker ps ", {blank:"-a", w:45}],
+    hint: "Flag de 'all' (todos).",
+    explanation: "A flag <code>-a</code> (ou <code>--all</code>) inclui containers parados na listagem."
+  },
+  {
+    category: "containers",
+    text: "Rodar o container ubuntu com terminal interativo",
+    segments: ["docker run ", {blank:"-it", w:48}, " ubuntu bash"],
+    hint: "Combina duas flags: interactive + tty.",
+    explanation: "<code>-i</code> mantém stdin aberto, <code>-t</code> aloca um pseudo-terminal. Juntas: <code>-it</code>."
+  },
+  {
+    category: "containers",
+    text: "Executar o nginx em segundo plano (background)",
+    segments: ["docker run ", {blank:"-d", w:42}, " nginx"],
+    hint: "Inicial de 'detached'.",
+    explanation: "<code>-d</code> (detached) executa o container desacoplado do terminal, liberando o shell."
+  },
+  {
+    category: "rede",
+    text: "Mapear a porta 3000 do host para a porta 3000 do container",
+    segments: ["docker run ", {blank:"-p 3000:3000", w:120}, " node-app"],
+    hint: "Formato: HOST:CONTAINER",
+    explanation: "<code>-p HOST:CONTAINER</code> publica portas. O tráfego que chega em HOST é redirecionado para CONTAINER."
+  },
+  {
+    category: "containers",
+    text: "Parar o container chamado 'web-server'",
+    segments: ["docker ", {blank:"stop", w:55}, " web-server"],
+    hint: "O oposto de start.",
+    explanation: "<code>docker stop</code> envia SIGTERM e aguarda o processo encerrar. Use <code>docker kill</code> para SIGKILL imediato."
+  },
+  {
+    category: "containers",
+    text: "Remover permanentemente o container 'web-server'",
+    segments: ["docker ", {blank:"rm", w:42}, " web-server"],
+    hint: "Abreviação de 'remove'.",
+    explanation: "<code>docker rm</code> deleta o container. Use <code>-f</code> para forçar remoção mesmo se estiver rodando."
+  },
+  {
+    category: "imagens",
+    text: "Listar todas as imagens disponíveis localmente",
+    segments: ["docker ", {blank:"images", w:72}],
+    hint: "O próprio nome do recurso no plural.",
+    explanation: "<code>docker images</code> (ou <code>docker image ls</code>) exibe imagens com tag, ID e tamanho."
+  },
+  {
+    category: "build",
+    text: "Construir uma imagem com a tag 'minha-app:1.0' usando o diretório atual",
+    segments: ["docker build ", {blank:"-t minha-app:1.0", w:155}, " ."],
+    hint: "Use a flag que define nome e tag.",
+    explanation: "<code>-t nome:tag</code> nomeia a imagem. O <code>.</code> indica o contexto de build (Dockerfile no diretório atual)."
+  },
+  {
+    category: "logs",
+    text: "Acompanhar os logs do container 'api' em tempo real",
+    segments: ["docker logs ", {blank:"-f", w:42}, " api"],
+    hint: "Equivalente ao tail -f do Linux.",
+    explanation: "<code>-f</code> (follow) mantém a saída de logs aberta em tempo real, como <code>tail -f</code>."
+  },
+  {
+    category: "exec",
+    text: "Abrir um shell bash dentro de um container em execução",
+    segments: ["docker ", {blank:"exec", w:55}, " -it meu-container bash"],
+    hint: "Executar um comando dentro de um container existente.",
+    explanation: "<code>docker exec</code> roda um comando em um container que já está em execução. <code>-it</code> para modo interativo."
+  },
+  {
+    category: "volumes",
+    text: "Montar o diretório local ~/dados dentro do container em /app/dados",
+    segments: ["docker run ", {blank:"-v ~/dados:/app/dados", w:185}, " minha-app"],
+    hint: "Formato: CAMINHO_HOST:CAMINHO_CONTAINER",
+    explanation: "<code>-v</code> (ou <code>--volume</code>) monta um bind mount. Alterações no host refletem no container e vice-versa."
+  },
+  {
+    category: "compose",
+    text: "Subir todos os serviços do docker-compose em background",
+    segments: ["docker-compose ", {blank:"up -d", w:80}],
+    hint: "Combine o subcomando de subir com a flag de detached.",
+    explanation: "<code>docker-compose up -d</code> cria e inicia todos os serviços definidos no <code>docker-compose.yml</code> em modo background."
+  }
+];
+
+let cur = 0, correct = 0, answered = false, hintShown = false;
+let blanks = [];
+
+function buildDots() {
+  const el = document.getElementById('navDots');
+  el.innerHTML = QUESTIONS.map((_, i) => `<div class="dot" id="dot-${i}"></div>`).join('');
+}
+
+function updateDot(i, state) {
+  const d = document.getElementById('dot-'+i);
+  if (d) { d.className = 'dot'; if (state) d.classList.add(state); }
+}
+
+function render() {
+  const q = QUESTIONS[cur];
+  answered = false;
+  hintShown = false;
+  blanks = [];
+
+  // meta
+  document.getElementById('qCounter').textContent = `questão ${String(cur+1).padStart(2,'0')} / ${QUESTIONS.length}`;
+  document.getElementById('headerQ').textContent = `questão ${cur+1} de ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = ((cur / QUESTIONS.length) * 100) + '%';
+  document.getElementById('catTag').textContent = q.category;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('footerCat').textContent = '#' + q.category;
+  document.getElementById('hintBox').textContent = q.hint;
+  document.getElementById('hintBox').className = 'hint-box';
+  document.getElementById('explanBox').className = 'explanation';
+  document.getElementById('explanBox').innerHTML = q.explanation;
+  document.getElementById('feedbackMsg').className = 'feedback-msg';
+  document.getElementById('feedbackMsg').innerHTML = '';
+  document.getElementById('checkBtn').style.display = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('hintBtn').style.display = '';
+
+  // rebuild card animation
+  const card = document.getElementById('card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+
+  // terminal
+  const term = document.getElementById('terminal');
+  term.innerHTML = '';
+  const prompt = document.createElement('span');
+  prompt.className = 't-prompt';
+  prompt.textContent = '$ ';
+  term.appendChild(prompt);
+
+  q.segments.forEach((seg, si) => {
+    if (typeof seg === 'string') {
+      const sp = document.createElement('span');
+      sp.className = 't-segment';
+      sp.textContent = seg;
+      term.appendChild(sp);
+    } else {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 't-blank';
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.style.width = seg.w + 'px';
+      inp.dataset.answer = seg.blank;
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkAnswer();
+        inp.className = 't-blank'; // reset state on type
+      });
+      inp.addEventListener('input', () => {
+        inp.className = 't-blank';
+        document.getElementById('feedbackMsg').className = 'feedback-msg';
+      });
+      term.appendChild(inp);
+      blanks.push(inp);
+    }
+  });
+
+  updateDot(cur, 'curr');
+  blanks[0]?.focus();
+}
+
+function toggleHint() {
+  hintShown = !hintShown;
+  document.getElementById('hintBox').className = 'hint-box' + (hintShown ? ' show' : '');
+  document.getElementById('hintBtn').textContent = hintShown ? 'Ocultar dica' : 'Dica';
+}
+
+function checkAnswer() {
+  if (answered) return;
+  if (!blanks.length) return;
+
+  let allOk = true;
+  blanks.forEach(inp => {
+    const val = inp.value.trim().toLowerCase();
+    const ans = inp.dataset.answer.trim().toLowerCase();
+    if (val === ans) {
+      inp.className = 't-blank state-ok';
+    } else {
+      inp.className = 't-blank state-err';
+      allOk = false;
+    }
+  });
+
+  const fb = document.getElementById('feedbackMsg');
+  if (allOk) {
+    answered = true;
+    correct++;
+    fb.innerHTML = '✓ Correto!';
+    fb.className = 'feedback-msg show ok';
+    document.getElementById('explanBox').className = 'explanation show';
+    document.getElementById('hintBox').className = 'hint-box';
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('hintBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = '';
+    document.getElementById('nextBtn').textContent = cur < QUESTIONS.length - 1 ? 'Próxima →' : 'Ver resultado';
+    document.getElementById('headerScore').textContent = correct;
+    blanks.forEach(i => i.disabled = true);
+    updateDot(cur, 'done');
+  } else {
+    fb.innerHTML = '✗ Algum campo está errado.';
+    fb.className = 'feedback-msg show err';
+  }
+}
+
+function nextQuestion() {
+  if (!answered) {
+    // skip
+    updateDot(cur, 'wrong');
+    blanks.forEach(inp => {
+      inp.value = inp.dataset.answer;
+      inp.className = 't-blank state-ok';
+      inp.disabled = true;
+    });
+  }
+  cur++;
+  if (cur >= QUESTIONS.length) {
+    showResult();
+  } else {
+    render();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  const res = document.getElementById('resultArea');
+  res.className = 'result show';
+  document.getElementById('resTrophy').textContent = pct === 100 ? '🏆' : pct >= 75 ? '🎓' : pct >= 50 ? '📚' : '🔄';
+  document.getElementById('resTitle').textContent = pct === 100 ? 'Perfeito!' : pct >= 75 ? 'Muito bem!' : pct >= 50 ? 'Bom progresso!' : 'Continue praticando!';
+  document.getElementById('resSubtitle').textContent = pct === 100
+    ? 'Você acertou todos os comandos Docker!'
+    : `Você acertou ${correct} de ${QUESTIONS.length} questões. Revise os erros e tente novamente.`;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resTotal').textContent = QUESTIONS.length;
+  document.getElementById('resPct').textContent = pct + '%';
+}
+
+function restartQuiz() {
+  cur = 0; correct = 0; answered = false;
+  document.getElementById('headerScore').textContent = 0;
+  document.getElementById('resultArea').className = 'result';
+  document.getElementById('quizArea').style.display = '';
+  buildDots();
+  render();
+}
+
+// init
+buildDots();
+render();
+</script>
+</body>
+</html>
